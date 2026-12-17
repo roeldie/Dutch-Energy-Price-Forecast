@@ -1,65 +1,87 @@
-# Dutch Energy Price Forecast (HACS-integratie)
+# Dutch Energy Price Forecast
 
-Voorspelt de dynamische stroomprijs **7 dagen vooruit**, inclusief energiebelasting, leverancierstoeslag en BTW. Zodra de echte prijzen bekend zijn (day-ahead rond 13:00–15:00, of via je Tibber-sensor) **vervangen die automatisch de voorspelling**. Inclusief een kant-en-klare dashboardkaart.
+🇳🇱 [Nederlandse versie](README.nl.md)
 
-## Installeren
-1. HACS → ⋮ → *Aangepaste repositories* → voeg `https://github.com/roeldie/Dutch-Energy-Price-Forecast` toe als categorie **Integratie**.
-2. Zoek *Dutch Energy Price Forecast* in HACS → downloaden → Home Assistant herstarten.
-3. *Instellingen → Apparaten & services → Integratie toevoegen → Dutch Energy Price Forecast*. Kies je prijssensor (`sensor.tibber_prices`) en controleer belasting/toeslag.
-4. De eerste berekening duurt 10–30 s (historie ophalen en model trainen). Daarna verschijnen de sensoren.
+A Home Assistant (HACS) integration that forecasts the **dynamic electricity price in the Netherlands 7 days ahead**, including energy tax, supplier markup and VAT. As soon as the real prices are known (the day-ahead auction publishes around 13:00–15:00, or your supplier sensor already has them) **they automatically replace the forecast**. A ready-made dashboard card is included.
 
-Zonder HACS: kopieer `custom_components/energy_forecast` naar je `config/custom_components/` en herstart.
+> The card and the sensor names are currently in Dutch ("Prijs nu", "Voorspelling", ...). The integration itself, its setup screen and this documentation are available in English.
 
-## De kaart op je dashboard
-De kaart wordt door de integratie zelf geladen, je hoeft geen resource toe te voegen (ververs de browser na de eerste installatie met Ctrl+F5).
+## How it works
 
-*Dashboard bewerken → Kaart toevoegen → "Dutch Energy Price Forecast"*, of in YAML:
+| What | Source |
+|---|---|
+| Real day-ahead spot prices (NL) | [EnergyZero](https://www.energyzero.nl/) (free, no key) |
+| Real final prices for today/tomorrow | your own sensor (Tibber or Nord Pool, see below) |
+| Weather: wind, sun, temperature | [Open-Meteo](https://open-meteo.com/) (free, no key) |
+| Model | Ridge regression trained on ~400 days: hour of day, weekend, wind, solar radiation, temperature, season and the recent price level (gas and CO₂ are implicit in that level) |
+
+- **Today and tomorrow** are not a forecast: they are the real prices from your sensor, or the day-ahead spot price converted to your price.
+- **The days after that** are estimated by the model, using the weather forecast for each hour.
+- **Replacement:** the integration refreshes every 30 minutes (every 10 minutes after 13:00 until tomorrow's prices are known). Once a day's real prices arrive they replace the estimate.
+
+**Price build-up:** `(spot + supplier markup + energy tax) × (1 + VAT)`. With *auto calibrate* (default) the integration compares this with your real sensor every refresh and corrects the difference, so your supplier markup is picked up automatically. Defaults: energy tax 0.10154 and markup 0.0205 €/kWh excl. VAT. **Check these for your own contract and year.** Everything can be changed later under *Configure*.
+
+## Installation
+
+1. HACS → ⋮ → *Custom repositories* → add `https://github.com/roeldie/Dutch-Energy-Price-Forecast` as category **Integration**.
+2. Find *Dutch Energy Price Forecast* in HACS → Download → restart Home Assistant.
+3. *Settings → Devices & services → Add integration → Dutch Energy Price Forecast*. Pick your price sensor and check tax/markup.
+4. The first calculation takes 10–30 seconds (it downloads history and trains the model). The sensors become available afterwards.
+
+Without HACS: copy `custom_components/energy_forecast` to your `config/custom_components/` folder and restart.
+
+### Which price sensor?
+
+Choose the sensor whose prices for today and tomorrow you want to follow:
+
+- **Tibber** (core integration): attributes `today` / `tomorrow` with `startsAt` and `total`.
+- **Nord Pool** ([`nordpool`](https://github.com/custom-components/nordpool) HACS integration): attributes `raw_today` / `raw_tomorrow` with `start`, `end` and `value`. EUR/kWh and EUR/MWh are detected, also with 15-minute data. Only EUR is supported.
+- Any other sensor exposing the same attributes should work too.
+
+The forecast follows the definition of *your* sensor. If your Nord Pool sensor shows only the bare spot price including VAT, the forecast will also be without energy tax and markup. This relies on **auto calibrate** (on by default). Without calibration the forecast is `(spot + markup + tax) × VAT`, which does not match a bare Nord Pool price.
+The historical spot prices used to train the model always come from EnergyZero (Netherlands). The Home Assistant core Nord Pool integration (which has no price lists in its attributes) is not supported.
+
+## The dashboard card
+
+The card is loaded by the integration itself, so you do not need to add a resource (hard-refresh the browser once after installing: Ctrl+F5).
+
+*Edit dashboard → Add card → "Dutch Energy Price Forecast"*, or in YAML:
 
 ```yaml
 type: custom:energy-forecast-card
-entity: sensor.energie_prijsvoorspelling_voorspelling   # optioneel, wordt anders automatisch gevonden
-title: Stroomprijs komende week                         # optioneel
+entity: sensor.dutch_energy_price_forecast_voorspelling   # optional, found automatically otherwise
+title: Stroomprijs komende week                           # optional
 ```
 
-De kaart toont: prijs nu, laagste/hoogste moment van de week, een tegel per dag (goedkoop/normaal/duur met mini-staafjes), een weekgrafiek (doorgetrokken = definitief, stippel + band = voorspelling met 80%-onzekerheid) en per aangetikte dag de uurprijzen met het goedkoopste blok van 3 uur. Past zich aan je thema aan (licht/donker).
+Check the exact entity name under *Settings → Devices & services → Entities*.
 
-Tip voor je **thuisscherm**: zet de kaart bovenaan een eigen "Energie"-weergave in een *Paneel (1 kaart)* of sectie met volle breedte. Wil je alleen een compact overzicht, voeg dan de losse sensoren toe aan een gewone entiteitenkaart.
+The card shows the current price (per 15 minutes if your sensor provides that), the lowest and highest moment of the week, one tile per day (cheap / normal / expensive, with mini bars), a week chart (solid = real prices, dashed + band = forecast with an 80% uncertainty band) and, for the selected day, the hourly prices with the cheapest 3-hour block. It follows your theme (light/dark).
 
-## Sensoren
-| Sensor | Inhoud |
+Tip for your **home screen**: put the card at the top of its own "Energy" view, in a *Panel (1 card)* or a full-width section.
+
+## Sensors
+
+| Sensor | Contents |
 |---|---|
-| `Prijs nu` | prijs van dit uur (€/kWh) |
-| `Gemiddelde prijs vandaag` / `morgen` | attributen: min, max, niveau, goedkoopste/duurste uur, start goedkoopste 3 uur |
-| `Voorspelling` | gemiddelde van de week; attributen `points` (`[ms, prijs, 0=definitief/1=voorspeld, laag, hoog]`) en `days` |
+| `Prijs nu` (price now) | price of the current 15-minute slot, or hour (€/kWh) |
+| `Gemiddelde prijs vandaag` / `morgen` (average today / tomorrow) | attributes: min, max, level, cheapest / most expensive hour, start of the cheapest 3 hours |
+| `Voorspelling` (forecast) | week average; attributes `points` (`[ms, price, 0=real/1=forecast, low, high, duration_ms]`), `days`, `quarters` and `accuracy` |
 
-Handig voor automatiseringen, bijvoorbeeld "start de wasmachine als `goedkoopste_3_uur_start` bereikt is".
+Useful for automations, for example "start the washing machine when `goedkoopste_3_uur_start` is reached".
 
-## Welke prijssensor?
-Kies bij het instellen de sensor waarvan je de prijzen van vandaag en morgen wilt volgen. Ondersteund:
-- **Tibber** (kernintegratie): attributen `today`/`tomorrow` met `startsAt` en `total`.
-- **Nord Pool** (HACS-integratie [`nordpool`](https://github.com/custom-components/nordpool)): attributen `raw_today`/`raw_tomorrow` met `start`, `end` en `value`. Waarden in EUR/kWh of EUR/MWh worden herkend, ook per kwartier. Alleen EUR wordt ondersteund.
-- Andere sensoren met dezelfde attributen werken ook.
+## Measuring accuracy
 
-De voorspelling volgt de definitie van jouw sensor. Toont je Nord Pool-sensor bijvoorbeeld alleen de kale prijs inclusief BTW, dan krijg je ook de voorspelling zonder energiebelasting en toeslag. Zet daarvoor **automatisch kalibreren aan** (standaard): de integratie rekent het verschil met haar eigen berekening uit en past dat toe. Zonder kalibratie komt de voorspelling uit op `(spot + toeslag + belasting) × BTW`, wat niet overeenkomt met een kale Nord Pool-prijs.
-De historische beursprijzen voor het model komen altijd van EnergyZero (Nederland). De kernintegratie van Home Assistant voor Nord Pool (zonder prijslijsten in de attributen) wordt niet ondersteund.
+The integration stores every forecast and later compares it with the real spot price. Below the week chart you will see something like "1 day ahead ±1.5 ct · 3 days ahead ±2.4 ct". After a few days this gives an honest picture of how well the forecast works in your situation. The history is kept in `.storage/energy_forecast_history.json` (60 days), and the figures are also available as the `accuracy` attribute of the `Voorspelling` sensor.
 
-## Nauwkeurigheid meten
-De integratie bewaart elke voorspelling en vergelijkt die later met de echte beursprijs. Onder de weekgrafiek staat dan bijvoorbeeld "1 dag vooruit ±1,5 ct · 3 dagen vooruit ±2,4 ct". Na een paar dagen is dat een eerlijk beeld van hoe goed de voorspelling op jouw situatie werkt. De geschiedenis staat in `.storage/energy_forecast_history.json` (60 dagen) en de cijfers staan ook als attribuut `accuracy` op de sensor `Voorspelling`.
+## How good is the forecast?
 
-## Hoe goed is de voorspelling?
-| Wat | Bron |
-|---|---|
-| Echte beursprijzen (NL day-ahead) | EnergyZero (gratis, geen key) |
-| Echte eindprijzen vandaag/morgen | je eigen sensor (attributen `today`/`tomorrow`) |
-| Weer: wind, zon, temperatuur | Open-Meteo (gratis, geen key) |
-| Model | Ridge-regressie op ±400 dagen: uur, weekend, wind, zon, temperatuur, seizoen, recent prijsniveau |
+On the last 30 days of a hold-out test the mean absolute error on the hourly spot price was about ±0.065 €/kWh, compared with ±0.085 for a naive "same hour last week" estimate. In a calm week (December 2026) it was about ±0.023 €/kWh. Note that these tests use the measured weather, not the weather forecast of that moment, so real-world errors are somewhat larger.
 
-Op de laatste 30 dagen was de afwijking op de spotprijs gemiddeld ±0,065 €/kWh, tegenover ±0,085 voor "zelfde uur vorige week". Het blijft een schatting en wordt onzekerder naarmate je verder vooruit kijkt; dat laat de band zien.
+It remains an estimate and gets less certain the further ahead you look; the band in the chart shows that. Use it to see which days are likely cheap or expensive and when the cheap hours are, not to plan to the cent 5–7 days ahead. The model does not know about power plant outages, sudden gas price moves or weather in neighbouring countries.
 
-**Prijsopbouw:** `(spot + toeslag + energiebelasting) × (1 + BTW)`. Met *automatisch kalibreren* vergelijkt de integratie dit met je echte sensor en corrigeert het verschil (zo klopt je leverancierstoeslag vanzelf). Standaard: energiebelasting 0,10154 en toeslag 0,0205 €/kWh excl. BTW; controleer die voor jouw contract. Alles is later aan te passen via *Configureren*.
+## Data sources and disclaimer
 
-## Databronnen en voorbehoud
-- Beursprijzen: [EnergyZero](https://www.energyzero.nl/). Dit is een openbaar maar niet officieel gedocumenteerd eindpunt, dat kan zonder waarschuwing veranderen.
-- Weer: [Open-Meteo.com](https://open-meteo.com/), gebruikt onder [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- De voorspelling is een statistische schatting, geen garantie en geen financieel advies.
-- Deze integratie is een onafhankelijk project en is niet gelieerd aan Tibber, EnergyZero of Open-Meteo.
+- Spot prices: [EnergyZero](https://www.energyzero.nl/). This is a public but not officially documented endpoint and may change without notice.
+- Weather: [Open-Meteo.com](https://open-meteo.com/), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- The forecast is a statistical estimate, not a guarantee and not financial advice.
+- This integration is an independent project and is not affiliated with Tibber, Nord Pool, EnergyZero or Open-Meteo.

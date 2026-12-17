@@ -3,30 +3,30 @@
   "step": {
    "user": {
     "title": "Dutch Energy Price Forecast",
-    "description": "Kies je prijssensor (Tibber of Nord Pool) en stel belasting en toeslag in. Kalibratie corrigeert verschillen automatisch.",
+    "description": "Pick your price sensor (Tibber or Nord Pool) and set tax and markup. Calibration corrects differences automatically.",
     "data": {
-     "price_entity": "Prijssensor (Tibber of Nord Pool)",
-     "energy_tax_ex_vat": "Energiebelasting €/kWh excl. BTW",
-     "supplier_markup_ex_vat": "Leverancierstoeslag €/kWh excl. BTW",
-     "vat_percent": "BTW %",
-     "auto_calibrate": "Automatisch kalibreren op de sensor"
+     "price_entity": "Price sensor (Tibber or Nord Pool)",
+     "energy_tax_ex_vat": "Energy tax €/kWh excl. VAT",
+     "supplier_markup_ex_vat": "Supplier markup €/kWh excl. VAT",
+     "vat_percent": "VAT %",
+     "auto_calibrate": "Auto-calibrate against the sensor"
     }
    }
   },
   "abort": {
-   "already_configured": "Al ingesteld"
+   "already_configured": "Already configured"
   }
  },
  "options": {
   "step": {
    "init": {
-    "title": "Instellingen",
+    "title": "Settings",
     "data": {
-     "price_entity": "Prijssensor (Tibber of Nord Pool)",
-     "energy_tax_ex_vat": "Energiebelasting €/kWh excl. BTW",
-     "supplier_markup_ex_vat": "Leverancierstoeslag €/kWh excl. BTW",
-     "vat_percent": "BTW %",
-     "auto_calibrate": "Automatisch kalibreren op de sensor"
+     "price_entity": "Price sensor (Tibber or Nord Pool)",
+     "energy_tax_ex_vat": "Energy tax €/kWh excl. VAT",
+     "supplier_markup_ex_vat": "Supplier markup €/kWh excl. VAT",
+     "vat_percent": "VAT %",
+     "auto_calibrate": "Auto-calibrate against the sensor"
     }
    }
   }
