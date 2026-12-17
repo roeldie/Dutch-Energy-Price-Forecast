@@ -1,3 +1,5 @@
+<img src="assets/icon.svg" alt="" width="96" align="right">
+
 # Dutch Energy Price Forecast (HACS-integratie)
 
 🇬🇧 [English version](README.md)

@@ -1,3 +1,5 @@
+<img src="assets/icon.svg" alt="" width="96" align="right">
+
 # Dutch Energy Price Forecast
 
 🇳🇱 [Nederlandse versie](README.nl.md)
