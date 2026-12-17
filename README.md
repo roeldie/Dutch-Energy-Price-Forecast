@@ -1,4 +1,9 @@
-<img src="assets/icon.svg" alt="" width="96" align="right">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="custom_components/energy_forecast/brand/dark_logo.png">
+    <img src="custom_components/energy_forecast/brand/logo.png" alt="Dutch Energy Price Forecast" width="420">
+  </picture>
+</p>
 
 # Dutch Energy Price Forecast
 
