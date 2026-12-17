@@ -26,7 +26,7 @@ class Base(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry, key, name):
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_{key}"
-        self._attr_name = name
+        self._attr_translation_key = key
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name="Dutch Energy Price Forecast",
                                             entry_type=DeviceEntryType.SERVICE)
 
@@ -39,7 +39,7 @@ class NowSensor(Base):
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(self, c, entry):
-        super().__init__(c, entry, "now", "Prijs nu")
+        super().__init__(c, entry, "now", None)
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
@@ -60,7 +60,7 @@ class NowSensor(Base):
 
 class DaySensor(Base):
     def __init__(self, c, entry, idx):
-        super().__init__(c, entry, f"day{idx}", "Gemiddelde prijs vandaag" if idx == 0 else "Gemiddelde prijs morgen")
+        super().__init__(c, entry, f"day{idx}", None)
         self.idx = idx
 
     @property
@@ -88,7 +88,7 @@ class ForecastSensor(Base):
     _unrecorded_attributes = frozenset({"points", "days", "quarters"})
 
     def __init__(self, c, entry):
-        super().__init__(c, entry, "forecast", "Voorspelling")
+        super().__init__(c, entry, "forecast", None)
 
     @property
     def native_value(self):

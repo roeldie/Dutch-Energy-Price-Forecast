@@ -39,6 +39,8 @@ De kaart toont: prijs nu, laagste/hoogste moment van de week, een tegel per dag 
 Tip voor je **thuisscherm**: zet de kaart bovenaan een eigen "Energie"-weergave in een *Paneel (1 kaart)* of sectie met volle breedte. Wil je alleen een compact overzicht, voeg dan de losse sensoren toe aan een gewone entiteitenkaart.
 
 ## Sensoren
+De namen van de sensoren, de kaart en het instelscherm volgen de taal van je Home Assistant (Nederlands of Engels, andere talen vallen terug op Engels). De entity-ID wordt bij het installeren vastgelegd in de taal van dat moment, bijvoorbeeld `sensor.dutch_energy_price_forecast_voorspelling` of `..._forecast`.
+
 | Sensor | Inhoud |
 |---|---|
 | `Prijs nu` | prijs van dit uur (€/kWh) |

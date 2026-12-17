@@ -30,5 +30,21 @@
     }
    }
   }
+ },
+ "entity": {
+  "sensor": {
+   "now": {
+    "name": "Price now"
+   },
+   "day0": {
+    "name": "Average price today"
+   },
+   "day1": {
+    "name": "Average price tomorrow"
+   },
+   "forecast": {
+    "name": "Forecast"
+   }
+  }
  }
 }

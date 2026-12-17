@@ -30,5 +30,21 @@
     }
    }
   }
+ },
+ "entity": {
+  "sensor": {
+   "now": {
+    "name": "Prijs nu"
+   },
+   "day0": {
+    "name": "Gemiddelde prijs vandaag"
+   },
+   "day1": {
+    "name": "Gemiddelde prijs morgen"
+   },
+   "forecast": {
+    "name": "Voorspelling"
+   }
+  }
  }
 }

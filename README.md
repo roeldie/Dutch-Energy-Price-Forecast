@@ -10,7 +10,7 @@
 
 A Home Assistant (HACS) integration that forecasts the **dynamic electricity price in the Netherlands 7 days ahead**, including energy tax, supplier markup and VAT. As soon as the real prices are known (the day-ahead auction publishes around 13:00–15:00, or your supplier sensor already has them) **they automatically replace the forecast**. A ready-made dashboard card is included.
 
-> The card and the sensor names are currently in Dutch ("Prijs nu", "Voorspelling", ...). The integration itself, its setup screen and this documentation are available in English.
+> The card, the sensor names and the setup screen follow the language of your Home Assistant (English or Dutch). Other languages fall back to English.
 
 <p align="center">
   <img src="assets/screenshot.png" alt="The dashboard card: current price, a tile per day and a week chart with forecast" width="380"><br>
@@ -61,8 +61,8 @@ The card is loaded by the integration itself, so you do not need to add a resour
 
 ```yaml
 type: custom:energy-forecast-card
-entity: sensor.dutch_energy_price_forecast_voorspelling   # optional, found automatically otherwise
-title: Stroomprijs komende week                           # optional
+entity: sensor.dutch_energy_price_forecast_forecast   # optional, found automatically otherwise
+title: Electricity price this week                         # optional (default depends on your language)
 ```
 
 Check the exact entity name under *Settings → Devices & services → Entities*.
@@ -75,15 +75,15 @@ Tip for your **home screen**: put the card at the top of its own "Energy" view, 
 
 | Sensor | Contents |
 |---|---|
-| `Prijs nu` (price now) | price of the current 15-minute slot, or hour (€/kWh) |
-| `Gemiddelde prijs vandaag` / `morgen` (average today / tomorrow) | attributes: min, max, level, cheapest / most expensive hour, start of the cheapest 3 hours |
-| `Voorspelling` (forecast) | week average; attributes `points` (`[ms, price, 0=real/1=forecast, low, high, duration_ms]`), `days`, `quarters` and `accuracy` |
+| `Price now` | price of the current 15-minute slot, or hour (€/kWh) |
+| `Average price today` / `tomorrow` | attributes: min, max, level, cheapest / most expensive hour, start of the cheapest 3 hours |
+| `Forecast` | week average; attributes `points` (`[ms, price, 0=real/1=forecast, low, high, duration_ms]`), `days`, `quarters` and `accuracy` |
 
 Useful for automations, for example "start the washing machine when `goedkoopste_3_uur_start` is reached".
 
 ## Measuring accuracy
 
-The integration stores every forecast and later compares it with the real spot price. Below the week chart you will see something like "1 day ahead ±1.5 ct · 3 days ahead ±2.4 ct". After a few days this gives an honest picture of how well the forecast works in your situation. The history is kept in `.storage/energy_forecast_history.json` (60 days), and the figures are also available as the `accuracy` attribute of the `Voorspelling` sensor.
+The integration stores every forecast and later compares it with the real spot price. Below the week chart you will see something like "1 day ahead ±1.5 ct · 3 days ahead ±2.4 ct". After a few days this gives an honest picture of how well the forecast works in your situation. The history is kept in `.storage/energy_forecast_history.json` (60 days), and the figures are also available as the `accuracy` attribute of the `Forecast` sensor.
 
 ## How good is the forecast?
 
