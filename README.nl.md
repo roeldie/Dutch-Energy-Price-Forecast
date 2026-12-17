@@ -11,6 +11,11 @@
 
 Voorspelt de dynamische stroomprijs **7 dagen vooruit**, inclusief energiebelasting, leverancierstoeslag en BTW. Zodra de echte prijzen bekend zijn (day-ahead rond 13:00–15:00, of via je Tibber-sensor) **vervangen die automatisch de voorspelling**. Inclusief een kant-en-klare dashboardkaart.
 
+<p align="center">
+  <img src="assets/screenshot.png" alt="De dashboardkaart: prijs nu, een tegel per dag en een weekgrafiek met voorspelling" width="380"><br>
+  <em>Screenshot van de kaart (donker thema)</em>
+</p>
+
 ## Installeren
 1. HACS → ⋮ → *Aangepaste repositories* → voeg `https://github.com/roeldie/Dutch-Energy-Price-Forecast` toe als categorie **Integratie**.
 2. Zoek *Dutch Energy Price Forecast* in HACS → downloaden → Home Assistant herstarten.

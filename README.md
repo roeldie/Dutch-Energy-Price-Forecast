@@ -13,6 +13,11 @@ A Home Assistant (HACS) integration that forecasts the **dynamic electricity pri
 
 > The card and the sensor names are currently in Dutch ("Prijs nu", "Voorspelling", ...). The integration itself, its setup screen and this documentation are available in English.
 
+<p align="center">
+  <img src="assets/screenshot.png" alt="The dashboard card: current price, a tile per day and a week chart with forecast" width="380"><br>
+  <em>Screenshot of the card (dark theme)</em>
+</p>
+
 ## How it works
 
 | What | Source |
