@@ -1,0 +1,12 @@
+{
+  "domain": "energy_forecast",
+  "name": "Dutch Energy Price Forecast",
+  "version": "1.0.6",
+  "documentation": "https://github.com/roeldie/Dutch-Energy-Price-Forecast",
+  "issue_tracker": "https://github.com/roeldie/Dutch-Energy-Price-Forecast/issues",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["http", "frontend"],
+  "iot_class": "cloud_polling",
+  "requirements": ["numpy"]
+}
