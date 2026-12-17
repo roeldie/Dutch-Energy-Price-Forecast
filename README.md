@@ -6,6 +6,8 @@
 
 🇳🇱 [Nederlandse versie](README.nl.md)
 
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/roeldie)
+
 A Home Assistant (HACS) integration that forecasts the **dynamic electricity price in the Netherlands 7 days ahead**, including energy tax, supplier markup and VAT. As soon as the real prices are known (the day-ahead auction publishes around 13:00–15:00, or your supplier sensor already has them) **they automatically replace the forecast**. A ready-made dashboard card is included.
 
 > The card and the sensor names are currently in Dutch ("Prijs nu", "Voorspelling", ...). The integration itself, its setup screen and this documentation are available in English.

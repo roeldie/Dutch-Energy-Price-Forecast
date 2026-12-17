@@ -6,6 +6,8 @@
 
 🇬🇧 [English version](README.md)
 
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/roeldie)
+
 Voorspelt de dynamische stroomprijs **7 dagen vooruit**, inclusief energiebelasting, leverancierstoeslag en BTW. Zodra de echte prijzen bekend zijn (day-ahead rond 13:00–15:00, of via je Tibber-sensor) **vervangen die automatisch de voorspelling**. Inclusief een kant-en-klare dashboardkaart.
 
 <p align="center">
