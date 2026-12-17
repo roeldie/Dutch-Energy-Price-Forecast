@@ -1,7 +1,7 @@
 /* Dutch Energy Price Forecast card \u2013 served by the energy_forecast integration. */
 const NS = "http://www.w3.org/2000/svg";
 const TR = {
-  nl: { title: "Stroomprijs komende week", loading: "Prijzen worden berekend\u2026 (eerste keer duurt even)", nosensor: "Sensor niet gevonden. Stel 'entity' in op de Voorspelling-sensor.",
+  nl: { title: "Stroomprijs komende week", loading: "Prijzen worden berekend\u2026 (eerste keer duurt even)", nosensor: "Sensor niet gevonden of nog niet beschikbaar. Controleer de integratie en de 'entity'-regel (of haal die weg).",
     final: "Definitief", fc: "Voorspeld", next: "volgend", quarter: "kwartier", hour: "uur", weekAvg: "Gem. week", lowest: "Laagste", highest: "Hoogste",
     hint: "Beweeg over de grafiek voor details", legFinal: "Definitief", legFc: "Voorspelling", legBand: "Onzekerheid 80%",
     tagFinal: "def.", tagPart: "deels", tagFc: "voorsp.", today: "Vandaag", tomorrow: "Morgen", todayLc: "vandaag",
@@ -10,7 +10,7 @@ const TR = {
     day: "dag", days: "dagen", ahead: "vooruit", dayFinal: "definitieve prijzen", dayPart: "deels definitief", dayFc: "voorspelling", perQuarter: "(per kwartier)",
     hovFc: "voorspeld", hovFinal: "definitief", plan3: "Goedkoopste 3 uur", avg: "gem.", cheapest: "Goedkoopste moment", priciest: "Duurste moment",
     desc: "Stroomprijs komende 7 dagen: echt + voorspeld" },
-  en: { title: "Electricity price this week", loading: "Calculating prices\u2026 (the first run takes a moment)", nosensor: "Sensor not found. Set 'entity' to the forecast sensor.",
+  en: { title: "Electricity price this week", loading: "Calculating prices\u2026 (the first run takes a moment)", nosensor: "Sensor not found or not available yet. Check the integration and the 'entity' line (or remove it).",
     final: "Final", fc: "Forecast", next: "next", quarter: "quarter-hour", hour: "hour", weekAvg: "Week avg", lowest: "Lowest", highest: "Highest",
     hint: "Hover over the chart for details", legFinal: "Final", legFc: "Forecast", legBand: "Uncertainty 80%",
     tagFinal: "final", tagPart: "part", tagFc: "fcst", today: "Today", tomorrow: "Tomorrow", todayLc: "today",
@@ -71,9 +71,12 @@ class EnergyForecastCard extends HTMLElement {
   set hass(h) {
     this._hass = h;
     LANG = String(h.language || (h.locale && h.locale.language) || "en").toLowerCase().startsWith("nl") ? "nl" : "en";
-    let id = this.config && this.config.entity;
-    if (!id) id = Object.keys(h.states).find(k => h.states[k].attributes && h.states[k].attributes.points && h.states[k].attributes.days);
-    const st = id && h.states[id];
+    // use the configured entity; if it does not exist (typo, renamed), look for the forecast sensor ourselves
+    let st = this.config && this.config.entity ? h.states[this.config.entity] : null;
+    if (!st) {
+      const id = Object.keys(h.states).find(k => h.states[k].attributes && h.states[k].attributes.points && h.states[k].attributes.days);
+      st = id ? h.states[id] : null;
+    }
     const key = (st ? st.attributes.generated + "|" + st.state : "none") + "|" + LANG;
     if (key === this._key) return;
     this._key = key; this.st = st; this.render();

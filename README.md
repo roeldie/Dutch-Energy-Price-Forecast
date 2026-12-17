@@ -61,7 +61,7 @@ The card is loaded by the integration itself, so you do not need to add a resour
 
 ```yaml
 type: custom:energy-forecast-card
-entity: sensor.dutch_energy_price_forecast_forecast   # optional, found automatically otherwise
+# entity: sensor.your_forecast_sensor   # optional: the card finds the sensor automatically
 title: Electricity price this week                         # optional (default depends on your language)
 ```
 

@@ -30,7 +30,7 @@ De kaart wordt door de integratie zelf geladen, je hoeft geen resource toe te vo
 
 ```yaml
 type: custom:energy-forecast-card
-entity: sensor.dutch_energy_price_forecast_voorspelling # optioneel, wordt anders automatisch gevonden
+# entity: sensor.jouw_voorspelling_sensor   # optioneel: de kaart vindt de sensor zelf
 title: Stroomprijs komende week                         # optioneel
 ```
 
