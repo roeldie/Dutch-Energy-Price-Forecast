@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="custom_components/energy_forecast/brand/dark_logo.png">
-    <img src="custom_components/energy_forecast/brand/logo.png" alt="Dutch Energy Price Forecast" width="420">
-  </picture>
+  <img src="custom_components/energy_forecast/brand/icon.png" alt="Dutch Energy Price Forecast icon" width="128">
 </p>
 
 # Dutch Energy Price Forecast (HACS-integratie)
