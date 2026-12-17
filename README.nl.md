@@ -75,3 +75,6 @@ Op de laatste 30 dagen was de afwijking op de spotprijs gemiddeld ±0,065 €/kW
 - Weer: [Open-Meteo.com](https://open-meteo.com/), gebruikt onder [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - De voorspelling is een statistische schatting, geen garantie en geen financieel advies.
 - Deze integratie is een onafhankelijk project en is niet gelieerd aan Tibber, EnergyZero of Open-Meteo.
+
+## Steun
+Vind je deze integratie handig? Dan kun je [een kopje koffie voor me kopen](https://buymeacoffee.com/roeldie). Bedankt!

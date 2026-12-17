@@ -95,3 +95,6 @@ It remains an estimate and gets less certain the further ahead you look; the ban
 - Weather: [Open-Meteo.com](https://open-meteo.com/), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - The forecast is a statistical estimate, not a guarantee and not financial advice.
 - This integration is an independent project and is not affiliated with Tibber, Nord Pool, EnergyZero or Open-Meteo.
+
+## Support
+If this integration is useful to you, you can [buy me a coffee](https://buymeacoffee.com/roeldie). Thank you!
