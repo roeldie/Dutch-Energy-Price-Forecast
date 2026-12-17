@@ -25,7 +25,7 @@ A Home Assistant (HACS) integration that forecasts the **dynamic electricity pri
 
 1. HACS → ⋮ → *Custom repositories* → add `https://github.com/roeldie/Dutch-Energy-Price-Forecast` as category **Integration**.
 2. Find *Dutch Energy Price Forecast* in HACS → Download → restart Home Assistant.
-3. *Settings → Devices & services → Add integration → Dutch Energy Price Forecast*. Pick your price sensor and check tax/markup.
+3. *Settings → Devices & services → Add integration → Dutch Energy Price Forecast*. Pick your price sensor (optional, see below) and check tax/markup.
 4. The first calculation takes 10–30 seconds (it downloads history and trains the model). The sensors become available afterwards.
 
 Without HACS: copy `custom_components/energy_forecast` to your `config/custom_components/` folder and restart.
@@ -37,6 +37,7 @@ Choose the sensor whose prices for today and tomorrow you want to follow:
 - **Tibber** (core integration): attributes `today` / `tomorrow` with `startsAt` and `total`.
 - **Nord Pool** ([`nordpool`](https://github.com/custom-components/nordpool) HACS integration): attributes `raw_today` / `raw_tomorrow` with `start`, `end` and `value`. EUR/kWh and EUR/MWh are detected, also with 15-minute data. Only EUR is supported.
 - Any other sensor exposing the same attributes should work too.
+- **No sensor at all (no Tibber, no Nord Pool)?** Leave the sensor field empty. The integration then uses only the EnergyZero day-ahead prices (known for today, and for tomorrow once published) and converts them to a consumer price with the energy tax, markup and VAT you entered. Because there is nothing to calibrate against, set the **supplier markup** to what your own contract charges, or the absolute level will be off. You still get the full 7-day forecast and the card; the current price is then per hour instead of per 15 minutes.
 
 The forecast follows the definition of *your* sensor. If your Nord Pool sensor shows only the bare spot price including VAT, the forecast will also be without energy tax and markup. This relies on **auto calibrate** (on by default). Without calibration the forecast is `(spot + markup + tax) × VAT`, which does not match a bare Nord Pool price.
 The historical spot prices used to train the model always come from EnergyZero (Netherlands). The Home Assistant core Nord Pool integration (which has no price lists in its attributes) is not supported.

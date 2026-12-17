@@ -3,9 +3,9 @@
   "step": {
    "user": {
     "title": "Dutch Energy Price Forecast",
-    "description": "Pick your price sensor (Tibber or Nord Pool) and set tax and markup. Calibration corrects differences automatically.",
+    "description": "Optionally pick your price sensor (Tibber or Nord Pool). Leave it empty to use only the EnergyZero spot prices, converted with the tax and markup below. Calibration needs a sensor.",
     "data": {
-     "price_entity": "Price sensor (Tibber or Nord Pool)",
+     "price_entity": "Price sensor (optional)",
      "energy_tax_ex_vat": "Energy tax €/kWh excl. VAT",
      "supplier_markup_ex_vat": "Supplier markup €/kWh excl. VAT",
      "vat_percent": "VAT %",
@@ -22,7 +22,7 @@
    "init": {
     "title": "Settings",
     "data": {
-     "price_entity": "Price sensor (Tibber or Nord Pool)",
+     "price_entity": "Price sensor (optional)",
      "energy_tax_ex_vat": "Energy tax €/kWh excl. VAT",
      "supplier_markup_ex_vat": "Supplier markup €/kWh excl. VAT",
      "vat_percent": "VAT %",

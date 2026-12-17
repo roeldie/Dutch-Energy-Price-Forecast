@@ -18,9 +18,9 @@ class PriceCoordinator(DataUpdateCoordinator):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry):
         super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=SLOW)
         o = {**DEFAULTS, **entry.data, **entry.options}
-        self.entity_id_src = o[CONF_ENTITY]
+        self.entity_id_src = o.get(CONF_ENTITY) or ""
         cfg = {
-            "price_entity": o[CONF_ENTITY], "energy_tax_ex_vat": float(o[CONF_TAX]),
+            "price_entity": self.entity_id_src, "energy_tax_ex_vat": float(o[CONF_TAX]),
             "vat_percent": float(o[CONF_VAT]), "supplier_markup_ex_vat": float(o[CONF_MARKUP]),
             "auto_calibrate": bool(o[CONF_CALIBRATE]), "training_days": 400,
             "latitude": hass.config.latitude, "longitude": hass.config.longitude, "tz": hass.config.time_zone,
@@ -29,7 +29,7 @@ class PriceCoordinator(DataUpdateCoordinator):
         self.engine = None
 
     async def _async_update_data(self):
-        st = self.hass.states.get(self.entity_id_src)
+        st = self.hass.states.get(self.entity_id_src) if self.entity_id_src else None
         attrs = dict(st.attributes) if st else {}
         try:
             if self.engine is None:  # imports numpy; do it off the event loop

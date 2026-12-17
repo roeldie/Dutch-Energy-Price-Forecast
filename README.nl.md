@@ -7,7 +7,7 @@ Voorspelt de dynamische stroomprijs **7 dagen vooruit**, inclusief energiebelast
 ## Installeren
 1. HACS → ⋮ → *Aangepaste repositories* → voeg `https://github.com/roeldie/Dutch-Energy-Price-Forecast` toe als categorie **Integratie**.
 2. Zoek *Dutch Energy Price Forecast* in HACS → downloaden → Home Assistant herstarten.
-3. *Instellingen → Apparaten & services → Integratie toevoegen → Dutch Energy Price Forecast*. Kies je prijssensor (`sensor.tibber_prices`) en controleer belasting/toeslag.
+3. *Instellingen → Apparaten & services → Integratie toevoegen → Dutch Energy Price Forecast*. Kies je prijssensor (optioneel, zie hieronder) en controleer belasting/toeslag.
 4. De eerste berekening duurt 10–30 s (historie ophalen en model trainen). Daarna verschijnen de sensoren.
 
 Zonder HACS: kopieer `custom_components/energy_forecast` naar je `config/custom_components/` en herstart.
@@ -41,6 +41,7 @@ Kies bij het instellen de sensor waarvan je de prijzen van vandaag en morgen wil
 - **Tibber** (kernintegratie): attributen `today`/`tomorrow` met `startsAt` en `total`.
 - **Nord Pool** (HACS-integratie [`nordpool`](https://github.com/custom-components/nordpool)): attributen `raw_today`/`raw_tomorrow` met `start`, `end` en `value`. Waarden in EUR/kWh of EUR/MWh worden herkend, ook per kwartier. Alleen EUR wordt ondersteund.
 - Andere sensoren met dezelfde attributen werken ook.
+- **Geen sensor (geen Tibber, geen Nord Pool)?** Laat het sensorveld leeg. De integratie gebruikt dan alleen de EnergyZero day-ahead prijzen (bekend voor vandaag, en voor morgen zodra ze gepubliceerd zijn) en rekent die om naar een consumentenprijs met de energiebelasting, toeslag en BTW die je invult. Omdat er niets is om tegen te kalibreren, moet je de **leverancierstoeslag** instellen op wat jouw contract rekent, anders klopt het absolute niveau niet. De 7-daagse voorspelling en de kaart werken gewoon; de prijs nu is dan per uur in plaats van per kwartier.
 
 De voorspelling volgt de definitie van jouw sensor. Toont je Nord Pool-sensor bijvoorbeeld alleen de kale prijs inclusief BTW, dan krijg je ook de voorspelling zonder energiebelasting en toeslag. Zet daarvoor **automatisch kalibreren aan** (standaard): de integratie rekent het verschil met haar eigen berekening uit en past dat toe. Zonder kalibratie komt de voorspelling uit op `(spot + toeslag + belasting) × BTW`, wat niet overeenkomt met een kale Nord Pool-prijs.
 De historische beursprijzen voor het model komen altijd van EnergyZero (Nederland). De kernintegratie van Home Assistant voor Nord Pool (zonder prijslijsten in de attributen) wordt niet ondersteund.
