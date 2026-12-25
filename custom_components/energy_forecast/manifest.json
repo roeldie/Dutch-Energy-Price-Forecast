@@ -1,7 +1,7 @@
 {
   "domain": "energy_forecast",
   "name": "Dutch Energy Price Forecast",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "documentation": "https://github.com/roeldie/Dutch-Energy-Price-Forecast",
   "issue_tracker": "https://github.com/roeldie/Dutch-Energy-Price-Forecast/issues",
   "codeowners": [],

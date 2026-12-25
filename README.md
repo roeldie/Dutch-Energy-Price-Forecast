@@ -87,7 +87,7 @@ The integration stores every forecast and later compares it with the real spot p
 
 ## How good is the forecast?
 
-On the last 30 days of a hold-out test the mean absolute error on the hourly spot price was about ±0.065 €/kWh, compared with ±0.085 for a naive "same hour last week" estimate. In a calm week (December 2026) it was about ±0.023 €/kWh. Note that these tests use the measured weather, not the weather forecast of that moment, so real-world errors are somewhat larger.
+Tested honestly: for every day from late October to mid-December 2026 the model was run as it would have been that afternoon, using the weather forecasts that were available at that moment (Open-Meteo previous runs), and compared with the real prices. Results for 2 to 7 days ahead, on the spot price: the error per hour was about **±5.4 ct/kWh at 2 days to ±6.8 ct/kWh at 7 days ahead** (average ±6.1), and on the daily average about ±5.6 ct/kWh. A naive "same hour last week" estimate scored ±7.2 ct/kWh per hour. Most of the error is in the level of a whole day, not in the shape within the day, so the cheap and expensive hours of a day are usually right even when the level is off. Public holidays (including the Christmas period) are taken into account, and every forecast is mixed for 25% with "same hour, last 7 days", which reduces large misses.
 
 It remains an estimate and gets less certain the further ahead you look; the band in the chart shows that. Use it to see which days are likely cheap or expensive and when the cheap hours are, not to plan to the cent 5–7 days ahead. The model does not know about power plant outages, sudden gas price moves or weather in neighbouring countries.
 

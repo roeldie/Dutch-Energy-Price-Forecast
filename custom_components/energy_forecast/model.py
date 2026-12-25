@@ -1,16 +1,43 @@
 """Ridge-regression model: spot price = f(hour, weekday, wind, sun, temperature, recent price level)."""
 import math
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import numpy as np
 
 HOUR = 3600
+_HOL = {}
+
+
+def _easter(y):
+    a, b, c = y % 19, y // 100, y % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    return date(y, month, (h + l - 7 * m + 114) % 31 + 1)
+
+
+def nl_holidays(y):
+    """Dutch public holidays: days on which demand looks like a Sunday."""
+    if y not in _HOL:
+        e = _easter(y)
+        king = date(y, 4, 27) if date(y, 4, 27).weekday() != 6 else date(y, 4, 26)
+        _HOL[y] = {date(y, 1, 1), e, e + timedelta(days=1), king, e + timedelta(days=39),
+                   e + timedelta(days=49), e + timedelta(days=50), date(y, 12, 25), date(y, 12, 26)}
+    return _HOL[y]
 
 
 class Model:
-    def __init__(self, tz):
+    def __init__(self, tz, holidays=True):
         self.tz = ZoneInfo(tz)
+        self.holidays = holidays
+        # share of "same hour, last 7 known days" mixed into every forecast; tuned on real weather-forecast backtests
+        self.blend = 0.25
         self.w = None
         self.mu = None
         self.sd = None
@@ -46,7 +73,10 @@ class Model:
             oh[dt.hour] = 1.0
             ang = 2 * math.pi * (dt.timetuple().tm_yday / 365.25)
             cm, sm = math.cos(ang), math.sin(ang)
-            rest = [1.0 if dt.weekday() >= 5 else 0.0, wind / 10, (wind / 10) ** 2, wind24 / 10, rad / 100,
+            d = dt.date()
+            hol = self.holidays and d in nl_holidays(d.year)
+            xmas = 1.0 if self.holidays and ((d.month == 12 and d.day >= 24) or (d.month == 1 and d.day == 1)) else 0.0
+            rest = [1.0 if dt.weekday() >= 5 or hol else 0.0, xmas, wind / 10, (wind / 10) ** 2, wind24 / 10, rad / 100,
                     rad24 / 100, temp / 10, lvl * 10, cm, sm, rad / 100 * cm, wind24 / 10 * lvl * 10]
             rows.append(oh + rest + [lvl * 10 * o for o in oh])
         return np.array(rows)
@@ -145,6 +175,10 @@ class Model:
         pred = self._predict_raw(X)
         out = {}
         for h, p in zip(hs, pred):
+            n = (h - h_last) // 24
+            past = [spot[h - 24 * (n + j)] for j in range(1, 8) if h - 24 * (n + j) in spot]
+            if past and self.blend:
+                p = (1 - self.blend) * p + self.blend * sum(past) / len(past)
             d = max(0.0, (h - h_last) / 24)
             s = self.sigma * (0.8 + 0.07 * d) * 1.28
             out[h] = (float(p), float(p) - s, float(p) + s)
